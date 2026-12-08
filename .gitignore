@@ -1,5 +1,9 @@
-# 作業二：基礎模型權重不上傳（需自行下載）
+# 下載的基礎模型權重不上傳（需自行下載）
+models/
 cases/llm_finetune_mlx/models/
+
+# 法律科普 LoRA：保留最終 adapter，忽略中間 checkpoint
+outputs/legal_lora/0000*_adapters.safetensors
 
 # 作業二：中間 LoRA 快照（保留最終 adapters.safetensors）
 cases/llm_finetune_mlx/outputs/adapters/0000*_adapters.safetensors

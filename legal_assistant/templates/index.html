@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>法律科普小助手</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">Legal Literacy Assistant</p>
+        <h1><span class="scale">⚖️</span> 法律科普小助手</h1>
+        <p class="subtitle">用白話理解台灣生活法律。結合 BERT 情緒辨識、法條檢索（RAG）與 Splash 本地模型生成回答。</p>
+        <div class="hero-badges">
+          <span class="badge">民法</span>
+          <span class="badge">勞動基準法</span>
+          <span class="badge">消費者保護法</span>
+          <span class="badge">刑法</span>
+          <span class="badge muted" id="health-badge">檢查連線中…</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel chat-panel">
+        <div class="panel-head">
+          <div>
+            <h2>問法律問題</h2>
+            <p class="panel-sub">先給你一般性科普整理，不取代律師意見。</p>
+          </div>
+          <button id="btn-summary" class="btn btn-secondary" type="button">重點整理</button>
+        </div>
+
+        <div class="disclaimer">
+          <strong>提醒：</strong>本工具僅提供一般法律知識與法條整理，<strong>不構成法律意見</strong>。個案請諮詢律師或法律扶助基金會（1950）。緊急危險請撥 110／113。
+        </div>
+
+        <div id="messages" class="messages" aria-live="polite">
+          <div class="msg bot">
+            <div class="bubble">
+              <div class="msg-role">小助手</div>
+              <div class="msg-text">你好，我可以用白話幫你看生活中的法律問題。你可以直接描述情況，也可以問某一條法規。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="examples" id="examples">
+          <button class="chip" data-q="租約還沒到期，房東可以叫我搬走嗎？">租約沒到期房東能趕人嗎？</button>
+          <button class="chip" data-q="老闆叫我每天加班，但都沒給加班費怎麼辦？">加班沒給加班費</button>
+          <button class="chip" data-q="網購的東西不滿意，可以七天內退貨嗎？">網購七天退貨</button>
+          <button class="chip" data-q="走在路上被機車撞傷，可以請求哪些賠償？">車禍可以求償什麼</button>
+        </div>
+
+        <div class="composer">
+          <div class="composer-row">
+            <textarea id="question-input" rows="2" placeholder="例如：房東不退押金怎麼辦？或：民法第184條是什麼意思？"></textarea>
+            <button id="btn-ask" class="btn btn-primary" type="button">送出</button>
+          </div>
+          <div class="composer-options">
+            <label class="check">
+              <input type="checkbox" id="retrieve-multi" checked />
+              <span>多輪對話時也重新檢索法條</span>
+            </label>
+            <button id="btn-rewrite" class="btn btn-ghost" type="button" title="用 LoRA 把最後一則回答改寫得更白話">講得更白話</button>
+          </div>
+          <p id="status-line" class="status"></p>
+        </div>
+      </section>
+
+      <aside class="panel side-panel">
+        <div class="panel-head">
+          <div>
+            <h2>本次參考法條</h2>
+            <p class="panel-sub">回答會附上來源；點開可看原文。</p>
+          </div>
+        </div>
+        <div id="sources" class="sources">
+          <div class="empty">還沒有檢索結果。送出問題後，這裡會顯示相關法條。</div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <p>資料來源：全國法規資料庫（法務部）／g0v mojLawSplitJSON 鏡像。僅收錄民法、勞動基準法、消費者保護法、中華民國刑法。</p>
+      <p>模型：BERT 情緒分類（本地）＋ BM25 法條檢索（本地）＋ Splash LLM（本地）＋ 可選 LoRA 白話改寫（本地）。</p>
+    </footer>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
