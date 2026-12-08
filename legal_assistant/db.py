@@ -5,8 +5,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
+from .paths import default_db_path
+
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DB = ROOT / "data" / "legal" / "laws.db"
+DEFAULT_DB = default_db_path()
 
 
 @dataclass(slots=True)

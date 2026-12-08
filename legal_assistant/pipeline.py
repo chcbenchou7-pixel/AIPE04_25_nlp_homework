@@ -16,9 +16,10 @@ from .prompts import (
     build_user_prompt,
 )
 from .retrieve import BM25Index, format_sources, retrieve
+from .paths import default_db_path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DB = ROOT / "data" / "legal" / "laws.db"
+DEFAULT_DB = default_db_path()
 
 
 @dataclass

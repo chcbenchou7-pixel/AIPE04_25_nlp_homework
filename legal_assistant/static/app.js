@@ -232,11 +232,26 @@
       const data = await res.json();
       const parts = [];
       parts.push(`法條 ${data.articles || 0} 條`);
-      parts.push(data.splash && data.splash.ok ? 'Splash 已連線' : 'Splash 未連線');
-      parts.push(data.bert && data.bert.ok ? 'BERT 已就緒' : 'BERT 未載入');
+      parts.push(data.splash && data.splash.ok ? 'Splash 已連線' : 'Splash 未連線（可用檢索整理模式）');
+      if (data.bert && data.bert.ok) {
+        parts.push('BERT 已載入');
+      } else if (data.bert && data.bert.model_files_ok && !data.bert.loaded) {
+        parts.push('BERT 載入中');
+      } else if (data.bert && data.bert.model_files_ok) {
+        parts.push('BERT 規則模式');
+      } else {
+        parts.push('BERT 未載入');
+      }
       if (data.lora && data.lora.ok) parts.push('LoRA 已連線');
       healthBadge.textContent = parts.join(' · ');
       healthBadge.className = 'badge ' + ((data.splash && data.splash.ok) ? 'ok' : 'warn');
+
+      // Show splash hint once when not connected.
+      if (!(data.splash && data.splash.ok)) {
+        setStatus('提示：未連線 Splash 時仍可檢索法條並取得結構化整理；要完整 AI 白話回答請先啟動 Splash（可點「設定檔」）。');
+      }
+      const cfgBtn = document.getElementById('btn-config');
+      if (cfgBtn && data.config_path) cfgBtn.title = data.config_path;
     } catch (e) {
       healthBadge.textContent = '無法取得服務狀態';
       healthBadge.className = 'badge warn';
@@ -262,6 +277,21 @@
 
   summaryBtn.addEventListener('click', summarize);
   rewriteBtn.addEventListener('click', rewrite);
+
+  const configBtn = document.getElementById('btn-config');
+  if (configBtn) {
+    configBtn.addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/open-config-dir', { method: 'POST' });
+        const data = await res.json();
+        if (data && data.dir) {
+          setStatus('設定檔位置：' + (data.config_path || data.dir));
+        }
+      } catch (e) {
+        setStatus('無法取得設定檔位置', true);
+      }
+    });
+  }
 
   document.querySelectorAll('[data-q]').forEach(btn => {
     btn.addEventListener('click', () => {

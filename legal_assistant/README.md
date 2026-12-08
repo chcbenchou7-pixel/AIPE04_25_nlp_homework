@@ -8,6 +8,10 @@
 
 > 本工具僅提供一般法律知識與法條整理，**不構成法律意見**。個案請諮詢律師或法律扶助基金會（1950）。
 
+## macOS App（v1.0.0）
+
+已提供打包版（Apple Silicon，含 BERT）。下載見 GitHub Releases：`LegalAssistant-v1.0.0-macOS-arm64.dmg`。
+
 ## 架構
 
 ```text

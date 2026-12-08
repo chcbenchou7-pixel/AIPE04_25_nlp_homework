@@ -14,10 +14,21 @@ from flask import Flask, jsonify, render_template, request
 
 from .emotion import EmotionClassifier
 from .llm import LLMClient, lora_config, splash_config
+from .paths import (
+    APP_DISPLAY_NAME,
+    APP_VERSION,
+    config_path,
+    default_db_path,
+    default_env_candidates,
+    ensure_user_config,
+)
 from .pipeline import LegalAssistant
 
 ROOT = Path(__file__).resolve().parents[1]
-load_dotenv(ROOT / ".env")
+
+# Load env files: dev .env then user config (user config wins).
+for _p in default_env_candidates():
+    load_dotenv(_p, override=True)
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 app.json.ensure_ascii = False
@@ -36,7 +47,7 @@ def get_assistant() -> LegalAssistant:
         if lora_env:
             lora = LLMClient(lora_config())
         assistant = LegalAssistant(
-            db_path=ROOT / "data" / "legal" / "laws.db",
+            db_path=default_db_path(),
             splash=splash,
             lora=lora,
             emotion=EmotionClassifier(),
@@ -60,13 +71,49 @@ def health():
     a = get_assistant()
     status = {
         "ok": True,
+        "app": {"name": APP_DISPLAY_NAME, "version": APP_VERSION},
+        "config_path": str(config_path()),
         "splash": a.splash.health() if a.splash else {"ok": False, "error": "not configured"},
         "lora": a.lora.health() if a.lora else {"ok": False, "error": "not configured"},
-        "bert": {"ok": a.emotion.available, "model_dir": str(a.emotion.model_dir)},
+        "bert": a.emotion.status(),
         "laws_db": str(a.db_path),
         "articles": len(a.articles),
     }
     return jsonify(status)
+
+
+@app.get("/api/config")
+def api_config():
+    # Expose non-secret config info for the UI.
+    return jsonify({
+        "config_path": str(config_path()),
+        "config_exists": config_path().exists(),
+        "splash_base_url": os.getenv("SPLASH_BASE_URL", ""),
+        "splash_model": os.getenv("SPLASH_MODEL", ""),
+    })
+
+
+@app.post("/api/open-config-dir")
+def open_config_dir():
+    # Desktop app can call this; in plain browser mode it's a no-op hint.
+    import subprocess, sys
+    p = ensure_user_config()
+    opened = False
+    if sys.platform == "darwin":
+        try:
+            subprocess.Popen(["open", str(p.parent)])
+            opened = True
+        except Exception:
+            opened = False
+    return jsonify({"ok": True, "config_path": str(p), "dir": str(p.parent), "opened": opened})
+
+
+@app.post("/api/warm")
+def warm():
+    a = get_assistant()
+    # Trigger BERT lazy load.
+    emo = a.emotion.predict("測試")
+    return jsonify({"ok": True, "bert": a.emotion.status(), "emotion": emo.to_dict(), "articles": len(a.articles)})
 
 
 @app.post("/ask")

@@ -63,7 +63,10 @@
               <input type="checkbox" id="retrieve-multi" checked />
               <span>多輪對話時也重新檢索法條</span>
             </label>
-            <button id="btn-rewrite" class="btn btn-ghost" type="button" title="用 LoRA 把最後一則回答改寫得更白話">講得更白話</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button id="btn-config" class="btn btn-ghost" type="button" title="開啟設定檔位置">設定檔</button>
+              <button id="btn-rewrite" class="btn btn-ghost" type="button" title="用 LoRA 把最後一則回答改寫得更白話">講得更白話</button>
+            </div>
           </div>
           <p id="status-line" class="status"></p>
         </div>
@@ -85,6 +88,7 @@
     <footer class="footer">
       <p>資料來源：全國法規資料庫（法務部）／g0v mojLawSplitJSON 鏡像。僅收錄民法、勞動基準法、消費者保護法、中華民國刑法。</p>
       <p>模型：BERT 情緒分類（本地）＋ BM25 法條檢索（本地）＋ Splash LLM（本地）＋ 可選 LoRA 白話改寫（本地）。</p>
+      <p class="muted">macOS App 版：未連線 Splash 時可使用檢索整理模式。設定檔：<code>~/Library/Application Support/LegalAssistant/config.env</code></p>
     </footer>
   </div>
   <script src="{{ url_for('static', filename='app.js') }}"></script>

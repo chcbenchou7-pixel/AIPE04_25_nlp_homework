@@ -22,3 +22,9 @@ __pycache__/
 *.log
 app.log
 .vscode/
+
+# macOS app packaging
+.venv-build/
+build/
+dist/
+*.dmg

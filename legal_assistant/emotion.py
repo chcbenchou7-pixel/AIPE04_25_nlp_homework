@@ -4,8 +4,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .paths import default_bert_model_dir
+
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MODEL_DIR = ROOT / "cases" / "bert_finetune" / "output" / "bert_emotion_clf"
+DEFAULT_MODEL_DIR = default_bert_model_dir()
 
 LABEL_TONE: dict[str, dict[str, str]] = {
     "關切語調": {
@@ -66,15 +68,33 @@ class EmotionClassifier:
         self.model_dir = Path(model_dir)
         self._pipe = None
         self._load_error: str | None = None
+        self._loaded = False
+
+    @property
+    def model_files_ok(self) -> bool:
+        return self.model_dir.exists() and (self.model_dir / "config.json").exists()
 
     @property
     def available(self) -> bool:
-        return self.model_dir.exists() and (self.model_dir / "config.json").exists()
+        # Backward-compat name: true when BERT backend is actually loaded.
+        return self._pipe is not None
+
+    def status(self) -> dict[str, Any]:
+        backend = "bert" if self._pipe is not None else ("rule" if self._loaded else "not_loaded")
+        return {
+            "ok": self._pipe is not None,
+            "loaded": self._loaded,
+            "model_files_ok": self.model_files_ok,
+            "backend": backend,
+            "model_dir": str(self.model_dir),
+            "error": self._load_error,
+        }
 
     def _load(self):
-        if self._pipe is not None or self._load_error is not None:
+        if self._loaded:
             return
-        if not self.available:
+        self._loaded = True
+        if not self.model_files_ok:
             self._load_error = f"model not found: {self.model_dir}"
             return
         try:

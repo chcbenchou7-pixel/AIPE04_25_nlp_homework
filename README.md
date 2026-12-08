@@ -29,7 +29,28 @@ data/legal/               # 法規資料（raw/jsonl/db）
 cases/                    # 原三個 NLP 作業（技術基礎）
 ```
 
-## 快速開始
+## macOS App（v1.0.0）
+
+已打包成 macOS 桌面 App（Apple Silicon，完整版含 BERT），可到 [GitHub Releases](https://github.com/chcbenchou7-pixel/AIPE04_25_nlp_homework/releases/tag/v1.0.0) 下載：
+
+- `LegalAssistant-v1.0.0-macOS-arm64.dmg`
+- `LegalAssistant-v1.0.0-macOS-arm64.dmg.sha256`
+
+安裝：把「法律科普小助手.app」拖到 Applications。首次開啟若顯示未驗證開發者（ad-hoc 簽章、未公證），請右鍵「打開」，或執行：
+
+```bash
+xattr -dr com.apple.quarantine /Applications/法律科普小助手.app
+```
+
+App 內建法條檢索 + BERT 情緒辨識。要完整 AI 白話回答，請先啟動 Splash：
+
+```bash
+splash serve --model mlx-community/Qwen3.8-27B-4bit --port 8000 --no-webui --reasoning-effort none
+```
+
+設定檔：`~/Library/Application Support/LegalAssistant/config.env`
+
+## 快速開始（從原始碼）
 
 ```bash
 python3.12 -m venv .venv
