@@ -15,8 +15,9 @@ concurrency:
 
 jobs:
   build:
-    # macos-14 = Apple Silicon (arm64) runner; the spec targets arm64.
-    runs-on: macos-14
+    # macos-15 = Apple Silicon (arm64) runner; the spec targets arm64.
+    # Note: macos-14 has been retired by GitHub and no longer schedules jobs.
+    runs-on: macos-15
     timeout-minutes: 90
 
     steps:
