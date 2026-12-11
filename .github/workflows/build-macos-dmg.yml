@@ -23,11 +23,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # The BERT weights are stored in Git LFS; without this the build gets
+          # a 134-byte pointer file and safetensors fails with "header too large".
+          lfs: true
 
       - name: Verify Apple Silicon runner
         run: |
           uname -m
           test "$(uname -m)" = "arm64"
+
+      - name: Verify LFS assets
+        run: |
+          size=$(stat -f%z cases/bert_finetune/output/bert_emotion_clf/model.safetensors)
+          echo "model.safetensors: $size bytes"
+          test "$size" -gt 100000000
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
