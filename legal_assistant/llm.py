@@ -52,6 +52,11 @@ class LLMClient:
             data = getattr(models, "data", None) or []
             if not data:
                 return None
+            configured = self.config.model
+            if configured:
+                ids = [getattr(m, "id", "") for m in data]
+                if configured in ids:
+                    return configured
             # prefer non-alias id that looks like a real model id
             for m in data:
                 mid = getattr(m, "id", "")
@@ -61,12 +66,45 @@ class LLMClient:
         except Exception:
             return None
 
+    def available_models(self) -> list[str]:
+        try:
+            models = self.client.models.list()
+            return [getattr(m, "id", "") for m in (getattr(models, "data", None) or []) if getattr(m, "id", "")]
+        except Exception:
+            return []
+
     def health(self) -> dict[str, Any]:
         try:
+            ids = self.available_models()
+            if not ids:
+                return {
+                    "ok": False,
+                    "error": "no models reported by /v1/models",
+                    "base_url": self.config.base_url,
+                }
+            configured = self.config.model
+            if configured:
+                ok = configured in ids
+                result: dict[str, Any] = {
+                    "ok": ok,
+                    "model": configured,
+                    "available_models": ids,
+                    "base_url": self.config.base_url,
+                }
+                if not ok:
+                    result["error"] = f"configured model not found: {configured}"
+                    result["suggested_model"] = self.detect_model()
+                return result
             model = self.detect_model()
-            return {"ok": bool(model), "model": model, "base_url": self.config.base_url}
+            return {"ok": bool(model), "model": model, "available_models": ids, "base_url": self.config.base_url}
         except Exception as e:
             return {"ok": False, "error": str(e), "base_url": self.config.base_url}
+
+    @staticmethod
+    def _is_model_not_found(exc: Exception) -> bool:
+        text = str(exc).lower()
+        status = getattr(exc, "status_code", None)
+        return status in (400, 404, 422) and "model" in text and "not found" in text
 
     def chat(
         self,
@@ -85,7 +123,18 @@ class LLMClient:
         # Splash supports reasoning_effort; disable by default for speed/reliability.
         if reasoning_effort is not None:
             kwargs["extra_body"] = {"reasoning_effort": reasoning_effort}
-        resp = self.client.chat.completions.create(**kwargs)
+        try:
+            resp = self.client.chat.completions.create(**kwargs)
+        except Exception as exc:
+            # Model was switched on the Splash side: re-detect once instead of failing.
+            if not self._is_model_not_found(exc):
+                raise
+            detected = self.detect_model()
+            if not detected or detected == kwargs["model"]:
+                raise
+            kwargs["model"] = detected
+            self._resolved_model = detected
+            resp = self.client.chat.completions.create(**kwargs)
         msg = resp.choices[0].message
         text = msg.content or ""
         # Some backends put answer in content but may include think tags.

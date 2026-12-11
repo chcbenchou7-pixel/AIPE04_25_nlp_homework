@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, collect_submodules
 
 block_cipher = None
 
@@ -25,11 +25,17 @@ datas += [(str(ROOT / 'cases' / 'bert_finetune' / 'output' / 'bert_emotion_clf')
 datas += [(str(ROOT / 'packaging' / 'config.env.example'), 'packaging')]
 
 # Package data/hooks
-for pkg in ['jieba', 'transformers', 'tokenizers', 'safetensors', 'tqdm']:
+for pkg in ['jieba', 'transformers', 'tokenizers', 'safetensors', 'tqdm', 'opencc']:
     try:
         datas += collect_data_files(pkg)
     except Exception:
         pass
+
+# OpenCC ships its C++ core and dictionaries as package data/binaries.
+try:
+    datas += collect_dynamic_libs('opencc')
+except Exception:
+    pass
 
 hiddenimports = []
 for pkg in [
@@ -56,6 +62,7 @@ for pkg in [
     'werkzeug',
     'engineio',
     'socketio',  # harmless if absent
+    'opencc',
 ]:
     try:
         hiddenimports += collect_submodules(pkg)
@@ -139,8 +146,8 @@ app = BUNDLE(
     info_plist={
         'CFBundleName': '法律科普小助手',
         'CFBundleDisplayName': '法律科普小助手',
-        'CFBundleShortVersionString': '1.0.0',
-        'CFBundleVersion': '1.0.0',
+        'CFBundleShortVersionString': os.environ.get('LEGAL_ASSISTANT_VERSION', '1.0.1'),
+        'CFBundleVersion': os.environ.get('LEGAL_ASSISTANT_VERSION', '1.0.1'),
         'NSHighResolutionCapable': True,
         'LSMinimumSystemVersion': '13.0',
         'NSRequiresAquaSystemAppearance': False,

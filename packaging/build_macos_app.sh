@@ -6,8 +6,13 @@ cd "$ROOT"
 
 APP_NAME="法律科普小助手"
 BUNDLE_ID="tw.legalassistant.desktop"
-VERSION="1.0.0"
+VERSION="${VERSION:-1.0.1}"
+VERSION="${VERSION#v}"
+export LEGAL_ASSISTANT_VERSION="$VERSION"
 PYTHON_BIN="${PYTHON_BIN:-/opt/homebrew/bin/python3.12}"
+if [ ! -x "$PYTHON_BIN" ]; then
+  PYTHON_BIN="$(command -v python3.12 || command -v python3)"
+fi
 VENV="$ROOT/.venv-build"
 DIST="$ROOT/dist"
 BUILD="$ROOT/build"
@@ -41,7 +46,9 @@ echo "==> Smoke test: app imports"
 "$VENV/bin/python" - <<'PY'
 from legal_assistant.app import app
 from legal_assistant.desktop import _find_free_port
-print('IMPORT OK, port sample:', _find_free_port(8765))
+from legal_assistant.textnorm import to_traditional
+assert to_traditional('你应该知道，责任在邻居') == '你應該知道，責任在鄰居', to_traditional('你应该知道，责任在邻居')
+print('IMPORT OK, port sample:', _find_free_port(8765), '/ OpenCC OK')
 PY
 
 echo "==> Cleaning previous build"
@@ -87,9 +94,10 @@ cat > "$DIST/dmg/安裝說明.txt" <<'TXT'
 
 使用：
 - App 內建法條檢索（民法/勞基法/消保法/刑法）與 BERT 語氣辨識。
-- 若要完整 AI 白話回答，請先啟動 Splash：
-  splash serve --model mlx-community/Qwen3.8-27B-4bit --port 8000 --no-webui --reasoning-effort none
+- 若要完整 AI 白話回答，請先啟動 Splash（模型 ID 以 `curl http://127.0.0.1:8000/v1/models` 為準）：
+  splash serve --model <你的模型 ID> --port 8000 --no-webui --reasoning-effort none
 - 設定檔位置：~/Library/Application Support/LegalAssistant/config.env
+  （SPLASH_MODEL 留空會自動偵測，換模型後不必改設定）
 
 免責聲明：
 本工具僅提供一般法律知識與法條整理，不構成法律意見；個案請諮詢律師或法律扶助基金會（1950）。

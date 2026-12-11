@@ -8,9 +8,9 @@
 
 > 本工具僅提供一般法律知識與法條整理，**不構成法律意見**。個案請諮詢律師或法律扶助基金會（1950）。
 
-## macOS App（v1.0.0）
+## macOS App（v1.0.1）
 
-已提供打包版（Apple Silicon，含 BERT）。下載見 GitHub Releases：`LegalAssistant-v1.0.0-macOS-arm64.dmg`。
+已提供打包版（Apple Silicon，含 BERT）。下載見 GitHub Releases：`LegalAssistant-v1.0.1-macOS-arm64.dmg`。
 
 ## 架構
 
@@ -78,6 +78,9 @@ SPLASH_BASE_URL=http://127.0.0.1:8000/v1
 SPLASH_API_KEY=splash-local
 SPLASH_MODEL=mlx-community/Qwen3.8-27B-4bit
 ```
+
+`SPLASH_MODEL` 要填 Splash `/v1/models` 回傳的 `id`（換模型後請更新，或留空自動偵測）。
+若留空，程式會挑第一個含 `/` 的 id；Splash 同時提供簡短別名時，兩者皆可用。
 
 ## 執行
 

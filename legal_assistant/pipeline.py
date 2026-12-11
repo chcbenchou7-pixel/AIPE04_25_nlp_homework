@@ -17,6 +17,7 @@ from .prompts import (
 )
 from .retrieve import BM25Index, format_sources, retrieve
 from .paths import default_db_path
+from .textnorm import to_traditional
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB = default_db_path()
@@ -141,13 +142,15 @@ class LegalAssistant:
             warnings.append("目前未連線到 Splash 模型，以下為檢索結果整理（非模型生成）。")
         else:
             try:
-                answer = self.splash.chat(
-                    [
-                        {"role": "system", "content": SYSTEM_PROMPT},
-                        {"role": "user", "content": user_prompt},
-                    ],
-                    temperature=0.3,
-                    max_tokens=1400,
+                answer = to_traditional(
+                    self.splash.chat(
+                        [
+                            {"role": "system", "content": SYSTEM_PROMPT},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        temperature=0.3,
+                        max_tokens=1400,
+                    )
                 )
             except Exception as e:
                 answer = self._fallback_answer(question, sources_articles, emotion)
@@ -288,7 +291,7 @@ class LegalAssistant:
         prompt = (
             "請把以下使用者問過的法律問題整理成重點。\n"
             "規則：\n"
-            "1. 用繁體中文、條列式、不要 markdown。\n"
+            "1. 用繁體中文（台灣用語，不要簡體字）、條列式、不要 markdown。\n"
             "2. 每個問題整理成：問題核心、可參考法條重點、下一步建議。\n"
             "3. 只能根據每題提供的法條資料，不要新增條號。若某題法條不足，要明說不足。\n"
             "4. 最後加上免責聲明。\n\n"
@@ -302,10 +305,12 @@ class LegalAssistant:
             warnings.append("未連線到 Splash，僅做簡易整理。")
         else:
             try:
-                answer = self.splash.chat(
-                    [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}],
-                    temperature=0.2,
-                    max_tokens=1200,
+                answer = to_traditional(
+                    self.splash.chat(
+                        [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}],
+                        temperature=0.2,
+                        max_tokens=1200,
+                    )
                 )
             except Exception as e:
                 answer = "問題重點整理：\n" + qa_text + f"\n\n免責聲明：{DISCLAIMER}"
