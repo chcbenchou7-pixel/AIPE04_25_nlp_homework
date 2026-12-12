@@ -1,3 +1,9 @@
+> [!IMPORTANT]
+> 這是舊版（v1.0.0），已被 **[v1.0.1](https://github.com/chcbenchou7-pixel/AIPE04_25_nlp_homework/releases/tag/v1.0.1)** 取代（目前 Latest）。
+> v1.0.1 修正了 Splash 換模型後無法連線、`SPLASH_MODEL` 填錯時 health 仍顯示正常、以及模型輸出簡體字等問題，請下載最新版。
+
+---
+
 # 法律科普小助手 v1.0.0（macOS App）
 
 把三個 NLP 作業整合成可下載的台灣法律科普桌面 App（Apple Silicon）。
